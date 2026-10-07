@@ -1,7 +1,8 @@
 <?php
 return [
     'host'   => 'localhost',
-    'dbname' => 'klinika_log',
+    'port'   => 3306,
+    'dbname' => 'klinikadb',
     'user'   => 'root',
     'pass'   => '',
 ];
