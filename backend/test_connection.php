@@ -1,3 +1,6 @@
 <?php
-require __DIR__ . '/config/db.php';
-echo 'Connected to the database successfully.';
+    require_once "config/dbconn.php";
+    $db = new Database();
+    $conn = $db->connect();
+    echo "Database connection successful.";
+?>
