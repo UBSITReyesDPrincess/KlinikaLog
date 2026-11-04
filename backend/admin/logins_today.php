@@ -42,45 +42,53 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Klinika Log - Logins Today</title>
+    <link rel="stylesheet" href="admin.css">
 </head>
 <body>
     <?php require "../includes/admin_nav.php";?>
 
-    <h1>Logins today</h1>
-    <p>Everyone who logged in today, <?php echo htmlspecialchars($today);?>. Newest first.</p>
-    <p><a href="index.php">&larr; Back to dashboard</a></p>
+        <h1>Logins today</h1>
+        <p class="subtitle">Everyone who logged in today, <?php echo htmlspecialchars($today);?>. Newest first.</p>
+        <a class="back" href="index.php">&larr; Back to dashboard</a>
 
-    <h3><?php echo $total_logins;?> logins by <?php echo $total_users;?> users</h3>
+        <div class="card">
+            <h3><?php echo $total_logins;?> logins by <?php echo $total_users;?> users</h3>
 
-    <table border="1px" cellpadding="8">
-        <tr>
-            <th>Time</th>
-            <th>Name</th>
-            <th>Username</th>
-            <th>Role</th>
-        </tr>
-        <?php
-            if($total_logins === 0){
-        ?>
-            <tr>
-                <td colspan="4">No logins yet today.</td>
-            </tr>
-        <?php
-            }
+            <div class="table-wrap">
+                <table class="data">
+                    <tr>
+                        <th>Time</th>
+                        <th>Name</th>
+                        <th>Username</th>
+                        <th>Role</th>
+                    </tr>
+                    <?php
+                        if($total_logins === 0){
+                    ?>
+                        <tr>
+                            <td class="empty" colspan="4">No logins yet today.</td>
+                        </tr>
+                    <?php
+                        }
 
-            foreach($logins as $row){
-        ?>
-            <tr>
-                <td><?php echo htmlspecialchars(date("H:i", strtotime($row["created_at"])));?></td>
-                <td><?php echo htmlspecialchars($row["full_name"]);?></td>
-                <td><?php echo htmlspecialchars($row["username"]);?></td>
-                <td><?php echo htmlspecialchars(role_label($row["role"]));?></td>
-            </tr>
-        <?php
-            }
-        ?>
-    </table>
+                        foreach($logins as $row){
+                    ?>
+                        <tr>
+                            <td><?php echo htmlspecialchars(date("H:i", strtotime($row["created_at"])));?></td>
+                            <td><?php echo htmlspecialchars($row["full_name"]);?></td>
+                            <td><?php echo htmlspecialchars($row["username"]);?></td>
+                            <td><?php echo htmlspecialchars(role_label($row["role"]));?></td>
+                        </tr>
+                    <?php
+                        }
+                    ?>
+                </table>
+            </div>
 
-    <p>One person can log in more than once, so the number of logins can be higher than the number of users.</p>
+            <p class="note">One person can log in more than once, so the number of logins can be higher than the number of users.</p>
+        </div>
+
+    </main>
+    </div>
 </body>
 </html>

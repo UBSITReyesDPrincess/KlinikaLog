@@ -25,55 +25,62 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Klinika Log - Admin Dashboard</title>
+    <link rel="stylesheet" href="admin.css">
 </head>
 <body>
     <?php require "../includes/admin_nav.php";?>
 
-    <h1>Welcome, Admin</h1>
-    <p>This is your home page. Pick what you want to do, or use the menu above.</p>
+        <h1>Welcome, Admin</h1>
+        <p class="subtitle">This is your home page. Pick what you want to do, or use the menu on the left.</p>
 
-    <table border="1px" cellpadding="8">
-        <tr>
-            <td>
-                <h2><?php echo $total_users;?></h2>
-                <a href="manage_users.php">Users. Click to manage.</a>
-            </td>
-            <td>
-                <h2><?php echo $logins_today;?></h2>
-                <a href="logins_today.php">Logins today. Click to view.</a>
-            </td>
-        </tr>
-    </table>
+        <div class="stats">
+            <a class="stat" href="manage_users.php">
+                <div class="num"><?php echo $total_users;?></div>
+                <div class="label">Users. Click to manage.</div>
+            </a>
 
-    <h3>Recent activity</h3>
+            <a class="stat" href="logins_today.php">
+                <div class="num"><?php echo $logins_today;?></div>
+                <div class="label">Logins today. Click to view.</div>
+            </a>
+        </div>
 
-    <table border="1px" cellpadding="8">
-        <tr>
-            <th>Time</th>
-            <th>User</th>
-            <th>Action</th>
-        </tr>
-        <?php
-            if(count($recent) === 0){
-        ?>
-            <tr>
-                <td colspan="3">No activity yet.</td>
-            </tr>
-        <?php
-            }
+        <div class="card">
+            <h3>Recent activity</h3>
 
-            foreach($recent as $row){
-        ?>
-            <tr>
-                <td><?php echo htmlspecialchars(date("Y-m-d H:i", strtotime($row["created_at"])));?></td>
-                <td><?php echo htmlspecialchars($row["username"]);?></td>
-                <td><?php echo htmlspecialchars($row["action"]);?></td>
-            </tr>
-        <?php
-            }
-        ?>
-    </table>
+            <div class="table-wrap">
+                <table class="data">
+                    <tr>
+                        <th>Time</th>
+                        <th>User</th>
+                        <th>Action</th>
+                    </tr>
+                    <?php
+                        if(count($recent) === 0){
+                    ?>
+                        <tr>
+                            <td class="empty" colspan="3">No activity yet.</td>
+                        </tr>
+                    <?php
+                        }
 
-    <p><a href="activity_logs.php">See all activity &rarr;</a></p>
+                        foreach($recent as $row){
+                    ?>
+                        <tr>
+                            <td><?php echo htmlspecialchars(date("Y-m-d H:i", strtotime($row["created_at"])));?></td>
+                            <td><?php echo htmlspecialchars($row["username"]);?></td>
+                            <td><?php echo htmlspecialchars($row["action"]);?></td>
+                        </tr>
+                    <?php
+                        }
+                    ?>
+                </table>
+            </div>
+
+            <a class="more" href="activity_logs.php">See all activity &rarr;</a>
+        </div>
+
+    </main>
+    </div>
 </body>
 </html>

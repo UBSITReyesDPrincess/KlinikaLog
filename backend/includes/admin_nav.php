@@ -1,5 +1,6 @@
 <?php
-    // Shared header + menu for every admin page, so the menu lives in one place.
+    // Shared sidebar for every admin page. It opens <div class="layout"> and <main class="content">,
+    // so each page must close them with </main></div> at the end of its content.
     // Set $active_page ("dashboard", "users", "logins", "logs") before including this file.
     $active_page = $active_page ?? "";
 
@@ -9,25 +10,28 @@
         "logins"    => ["logins_today.php", "Logins today"],
         "logs"      => ["activity_logs.php", "Activity logs"],
     ];
-
-    $links = [];
-
-    foreach($menu as $key => $item){
-        if($key === $active_page){
-            $links[] = "<strong>" . htmlspecialchars($item[1]) . "</strong>";
-        }else{
-            $links[] = "<a href=\"" . htmlspecialchars($item[0]) . "\">" . htmlspecialchars($item[1]) . "</a>";
-        }
-    }
 ?>
-    <h2>KLINIKA LOG</h2>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">KLINIKA LOG</div>
 
-    <p><?php echo implode(" | ", $links);?></p>
+        <nav class="menu">
+            <?php
+                foreach($menu as $key => $item){
+            ?>
+                <a href="<?php echo htmlspecialchars($item[0]);?>" <?php if($key === $active_page){ echo 'class="active"'; } ?>><?php echo htmlspecialchars($item[1]);?></a>
+            <?php
+                }
+            ?>
+        </nav>
 
-    <p>
-        <?php echo htmlspecialchars($_SESSION["USERNAME"] ?? "");?>
-        (<?php echo htmlspecialchars(role_label($_SESSION["ROLE"] ?? ""));?>)
-        | <a href="../../logout.php">Log out</a>
-    </p>
+        <div class="sidebar-footer">
+            <div>
+                <?php echo htmlspecialchars($_SESSION["USERNAME"] ?? "");?>
+                (<?php echo htmlspecialchars(role_label($_SESSION["ROLE"] ?? ""));?>)
+            </div>
+            <a href="../../logout.php">Log out</a>
+        </div>
+    </aside>
 
-    <hr>
+    <main class="content">
