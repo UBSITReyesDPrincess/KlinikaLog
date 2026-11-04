@@ -1,76 +1,77 @@
 <?php
-require_once "../includes/auth.php";
-require_role(["admin"]);
+    require_once "../includes/auth.php";
+    require_role(["admin"]);
 
-require_once "../config/dbconn.php";
-require_once "../classes/Employee.php";
-require_once "../classes/ActivityLog.php";
-require_once "../classes/Admission.php";
-require_once "../classes/Medicine.php";
+    require_once "../config/dbconn.php";
+    require_once "../classes/Employee.php";
+    require_once "../classes/ActivityLog.php";
 
-$database = new Database();
-$conn = $database->connect();
+    $database = new Database();
+    $pdo = $database->connect();
 
-$employee = new Employee($conn);
-$activity = new ActivityLog($conn);
+    $employee = new Employee($pdo);
+    $activity = new ActivityLog($pdo);
 
-$totalUsers = $employee->countAll();
-$loginsToday = $activity->countLoginsToday();
-$recent = $activity->getRecent(4);
+    $total_users  = $employee->countStaff();
+    $logins_today = $activity->countLoginsToday();
+    $recent       = $activity->getRecent(4);
 
-$openCases = 0;
-if (class_exists("Admission") && method_exists("Admission", "countOpen")) {
-    $admission = new Admission($conn);
-    $openCases = $admission->countOpen();
-}
-
-$lowStock = 0;
-if (class_exists("Medicine") && method_exists("Medicine", "countLowStock")) {
-    $medicine = new Medicine($conn);
-    $lowStock = $medicine->countLowStock();
-}
+    $active_page = "dashboard";
 ?>
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta charset="utf-8">
-    <title>Klinika Log - Admin</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klinika Log - Admin Dashboard</title>
 </head>
 <body>
-    <h2>KLINIKA LOG</h2>
-    <p>
-        <a href="index.php">Dashboard</a> |
-        <a href="manage_users.php">Manage users</a> |
-        <a href="activity_logs.php">Activity logs</a>
-    </p>
-    <p>
-        <?= htmlspecialchars($_SESSION["USERNAME"]) ?>
-        (<?= htmlspecialchars(role_label($_SESSION["ROLE"])) ?>)
-        | <a href="../../logout.php">Log out</a>
-    </p>
+    <?php require "../includes/admin_nav.php";?>
 
     <h1>Welcome, Admin</h1>
+    <p>This is your home page. Pick what you want to do, or use the menu above.</p>
 
-    <p>
-        <a href="manage_users.php"><strong><?= (int) $totalUsers ?></strong> Users</a> |
-        <a href="logins_today.php"><strong><?= (int) $loginsToday ?></strong> Logins today</a> |
-        <span><strong><?= (int) $openCases ?></strong> Open cases</span> |
-        <a href="../medical/medicine_stock.php"><strong><?= (int) $lowStock ?></strong> Medicines low on stock</a>
-    </p>
+    <table border="1px" cellpadding="8">
+        <tr>
+            <td>
+                <h2><?php echo $total_users;?></h2>
+                <a href="manage_users.php">Users. Click to manage.</a>
+            </td>
+            <td>
+                <h2><?php echo $logins_today;?></h2>
+                <a href="logins_today.php">Logins today. Click to view.</a>
+            </td>
+        </tr>
+    </table>
 
-    <table border="1" cellpadding="6">
+    <h3>Recent activity</h3>
+
+    <table border="1px" cellpadding="8">
         <tr>
             <th>Time</th>
             <th>User</th>
             <th>Action</th>
         </tr>
-        <?php foreach ($recent as $row): ?>
+        <?php
+            if(count($recent) === 0){
+        ?>
             <tr>
-                <td><?= htmlspecialchars($row["created_at"]) ?></td>
-                <td><?= htmlspecialchars($row["username"]) ?></td>
-                <td><?= htmlspecialchars($row["action"]) ?></td>
+                <td colspan="3">No activity yet.</td>
             </tr>
-        <?php endforeach; ?>
+        <?php
+            }
+
+            foreach($recent as $row){
+        ?>
+            <tr>
+                <td><?php echo htmlspecialchars(date("Y-m-d H:i", strtotime($row["created_at"])));?></td>
+                <td><?php echo htmlspecialchars($row["username"]);?></td>
+                <td><?php echo htmlspecialchars($row["action"]);?></td>
+            </tr>
+        <?php
+            }
+        ?>
     </table>
 
     <p><a href="activity_logs.php">See all activity &rarr;</a></p>

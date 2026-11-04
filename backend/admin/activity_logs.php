@@ -1,48 +1,58 @@
 <?php
-require_once "../includes/auth.php";
-require_role(["admin"]);
+    require_once "../includes/auth.php";
+    require_role(["admin"]);
 
-require_once "../config/dbconn.php";
-require_once "../classes/ActivityLog.php";
+    require_once "../config/dbconn.php";
+    require_once "../classes/ActivityLog.php";
 
-$database = new Database();
-$conn = $database->connect();
+    $database = new Database();
+    $pdo = $database->connect();
 
-$activity = new ActivityLog($conn);
-$logs = $activity->getAll();
+    $activity = new ActivityLog($pdo);
+    $logs = $activity->getAll();
+
+    $active_page = "logs";
 ?>
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta charset="utf-8">
-    <title>Activity logs</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klinika Log - Activity Logs</title>
 </head>
 <body>
-    <h2>KLINIKA LOG</h2>
-    <p>
-        <a href="index.php">Dashboard</a> |
-        <a href="manage_users.php">Manage users</a> |
-        <a href="activity_logs.php">Activity logs</a> |
-        <a href="../../logout.php">Log out</a>
-    </p>
+    <?php require "../includes/admin_nav.php";?>
 
     <h1>Activity logs</h1>
     <p>Who did what, newest first.</p>
     <p><a href="index.php">&larr; Back to dashboard</a></p>
 
-    <table border="1" cellpadding="6">
+    <table border="1px" cellpadding="8">
         <tr>
             <th>Time</th>
             <th>User</th>
             <th>Action</th>
         </tr>
-        <?php foreach ($logs as $row): ?>
+        <?php
+            if(count($logs) === 0){
+        ?>
             <tr>
-                <td><?= htmlspecialchars($row["created_at"]) ?></td>
-                <td><?= htmlspecialchars($row["username"]) ?></td>
-                <td><?= htmlspecialchars($row["action"]) ?></td>
+                <td colspan="3">No activity yet.</td>
             </tr>
-        <?php endforeach; ?>
+        <?php
+            }
+
+            foreach($logs as $row){
+        ?>
+            <tr>
+                <td><?php echo htmlspecialchars($row["created_at"]);?></td>
+                <td><?php echo htmlspecialchars($row["username"]);?></td>
+                <td><?php echo htmlspecialchars($row["action"]);?></td>
+            </tr>
+        <?php
+            }
+        ?>
     </table>
 </body>
 </html>

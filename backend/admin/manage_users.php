@@ -1,1 +1,223 @@
 <?php
+    require_once "../includes/auth.php";
+    require_role(["admin"]);
+
+    require_once "../config/dbconn.php";
+    require_once "../classes/Employee.php";
+
+    $database = new Database();
+    $pdo = $database->connect();
+
+    $employee = new Employee($pdo);
+
+    // One-time message left by add_employee / update_employee / reset_password / delete.
+    $message = $_SESSION["MESSAGE"] ?? "";
+    unset($_SESSION["MESSAGE"]);
+
+    $to_delete = null;
+    $to_edit = null;
+
+    // ?confirm_delete=ID shows the "Delete this user?" box.
+    if(isset($_GET["confirm_delete"])){
+        $confirm_id = filter_var($_GET["confirm_delete"], FILTER_VALIDATE_INT);
+
+        if($confirm_id === false){
+            $message = "Invalid employee.";
+        }else{
+            $found = $employee->getById($confirm_id);
+
+            if(!$found || $found["role"] === "admin"){
+                $message = "Employee not found.";
+            }else{
+                $to_delete = $found;
+            }
+        }
+    }
+
+    // ?edit=ID shows the edit form.
+    if(isset($_GET["edit"])){
+        $edit_id = filter_var($_GET["edit"], FILTER_VALIDATE_INT);
+
+        if($edit_id === false){
+            $message = "Invalid employee.";
+        }else{
+            $found = $employee->getById($edit_id);
+
+            if(!$found || $found["role"] === "admin"){
+                $message = "Employee not found.";
+            }else{
+                $to_edit = $found;
+            }
+        }
+    }
+
+    $staff = $employee->getAllStaff();
+
+    $active_page = "users";
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klinika Log - Manage Users</title>
+</head>
+<body>
+    <?php require "../includes/admin_nav.php";?>
+
+    <h1>Manage users</h1>
+    <p>Add employees, reset forgotten passwords, and delete accounts that are no longer needed.</p>
+    <p><a href="index.php">&larr; Back to dashboard</a></p>
+
+    <p><?php echo htmlspecialchars($message);?></p>
+
+    <?php
+        if($to_delete){
+    ?>
+        <h3>Delete this user?</h3>
+
+        <p>
+            <?php echo htmlspecialchars($to_delete["last_name"] . ", " . $to_delete["first_name"]);?>
+            (<?php echo htmlspecialchars($to_delete["username"]);?>)
+            will be removed from the system and can no longer log in. This cannot be undone.
+        </p>
+
+        <form method="POST" action="delete.php">
+            <input type="hidden" name="employee_id" value="<?php echo (int) $to_delete["EmployeeID"];?>">
+            <a href="manage_users.php">Cancel</a>
+            <button name="delete">Yes, delete</button>
+        </form>
+
+        <hr>
+    <?php
+        }
+
+        if($to_edit){
+    ?>
+        <h3>Edit user: <?php echo htmlspecialchars($to_edit["username"]);?></h3>
+
+        <form method="POST" action="update_employee.php">
+            <input type="hidden" name="employee_id" value="<?php echo (int) $to_edit["EmployeeID"];?>">
+
+            <table>
+                <tr>
+                    <td>First name</td>
+                    <td><input type="text" name="first_name" maxlength="50" value="<?php echo htmlspecialchars($to_edit["first_name"]);?>" required></td>
+                </tr>
+
+                <tr>
+                    <td>Last name</td>
+                    <td><input type="text" name="last_name" maxlength="50" value="<?php echo htmlspecialchars($to_edit["last_name"]);?>" required></td>
+                </tr>
+
+                <tr>
+                    <td>Role</td>
+                    <td>
+                        <select name="role" required>
+                            <?php
+                                foreach(Employee::STAFF_ROLES as $role){
+                            ?>
+                                <option value="<?php echo htmlspecialchars($role);?>" <?php if($to_edit["role"] === $role){ echo "selected"; } ?>><?php echo htmlspecialchars(role_label($role));?></option>
+                            <?php
+                                }
+                            ?>
+                        </select>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td></td>
+                    <td>
+                        <button name="update">Save changes</button>
+                        <a href="manage_users.php">Cancel</a>
+                    </td>
+                </tr>
+            </table>
+        </form>
+
+        <hr>
+    <?php
+        }
+    ?>
+
+    <table border="1px" cellpadding="8">
+        <tr>
+            <th>Name</th>
+            <th>Username</th>
+            <th>Role</th>
+            <th>Action</th>
+        </tr>
+        <?php
+            if(count($staff) === 0){
+        ?>
+            <tr>
+                <td colspan="4">No users yet.</td>
+            </tr>
+        <?php
+            }
+
+            foreach($staff as $row){
+        ?>
+            <tr>
+                <td><?php echo htmlspecialchars($row["last_name"] . ", " . $row["first_name"]);?></td>
+                <td><?php echo htmlspecialchars($row["username"]);?></td>
+                <td><?php echo htmlspecialchars(role_label($row["role"]));?></td>
+                <td>
+                    <a href="manage_users.php?edit=<?php echo (int) $row["EmployeeID"];?>">Edit</a>
+
+                    <form method="POST" action="reset_password.php" style="display:inline;">
+                        <input type="hidden" name="employee_id" value="<?php echo (int) $row["EmployeeID"];?>">
+                        <button name="reset">Reset password</button>
+                    </form>
+
+                    <a href="manage_users.php?confirm_delete=<?php echo (int) $row["EmployeeID"];?>">Delete</a>
+                </td>
+            </tr>
+        <?php
+            }
+        ?>
+    </table>
+
+    <h3>Add user</h3>
+
+    <form method="POST" action="add_employee.php">
+        <table>
+            <tr>
+                <td>First name</td>
+                <td><input type="text" name="first_name" maxlength="50" required></td>
+            </tr>
+
+            <tr>
+                <td>Last name</td>
+                <td><input type="text" name="last_name" maxlength="50" required></td>
+            </tr>
+
+            <tr>
+                <td>Username</td>
+                <td><input type="text" name="username" maxlength="30" required></td>
+            </tr>
+
+            <tr>
+                <td>Role</td>
+                <td>
+                    <select name="role" required>
+                        <?php
+                            foreach(Employee::STAFF_ROLES as $role){
+                        ?>
+                            <option value="<?php echo htmlspecialchars($role);?>"><?php echo htmlspecialchars(role_label($role));?></option>
+                        <?php
+                            }
+                        ?>
+                    </select>
+                </td>
+            </tr>
+
+            <tr>
+                <td></td>
+                <td><button name="add">Add user</button></td>
+            </tr>
+        </table>
+    </form>
+</body>
+</html>
