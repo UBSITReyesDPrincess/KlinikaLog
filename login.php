@@ -1,4 +1,3 @@
-
 <?php
 require_once "backend/includes/auth.php";
 require_once "backend/config/dbconn.php";
@@ -8,10 +7,11 @@ require_once "backend/classes/ActivityLog.php";
 $config = require "backend/config/config.php";
 
 $message = "";
+$success = isset($_GET["registered"]) ? "Account created. You can log in now." : "";
 
 $redirects = [
     "admin" => "backend/admin/index.php",
-    "medical" => "backend/medical/list_medicine.php",
+    "medical" => "backend/medical/index.php",
     "non-medical" => "backend/non-medical/index.php"
 ];
 
@@ -192,6 +192,53 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             font-size: 10px;
         }
 
+        .success {
+            min-height: 12px;
+            margin: 26px 8px 0;
+
+            color: #1d6b5d;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .links {
+            margin-top: 18px;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .links a {
+            color: #1d6b5d;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .message.success {
+            color: #1d6b5d;
+        }
+
+        .register-btn {
+            display: block;
+            width: 100%;
+            height: 34px;
+            margin-top: 10px;
+            line-height: 32px;
+
+            background: #ffffff;
+            border: 1px solid #1d6b5d;
+            border-radius: 5px;
+
+            color: #1d6b5d;
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .register-btn:hover {
+            background: #eef6f4;
+        }
+
         @media (max-width: 480px) {
             body {
                 padding: 8px;
@@ -266,9 +313,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 <button type="submit">Log in</button>
 
+                <?php if ($success !== "" && $message === ""): ?>
+                    <p class="success"><?= htmlspecialchars($success) ?></p>
+                <?php endif; ?>
+
                 <p class="message">
                     <?= htmlspecialchars($message) ?>
                 </p>
+
+                <div class="links">
+                    No account yet?
+                    <a href="register.php">Register</a>
+                </div>
 
             </form>
 
@@ -278,4 +334,3 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 </body>
 </html>
-```
