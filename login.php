@@ -1,3 +1,4 @@
+
 <?php
 require_once "backend/includes/auth.php";
 require_once "backend/config/dbconn.php";
@@ -76,37 +77,205 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 ?>
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta charset="utf-8">
-    <title>Klinika Log</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>KLINIKA LOG - Login</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 10px 22px;
+            background: #eeee;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #111111;
+        }
+
+        .page {
+            min-height: calc(100vh - 20px);
+            background: #c9e3eb;
+            border: 1px solid #cccccc;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+
+            padding: 44px 20px;
+        }
+
+        .heading {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .heading h1 {
+            font-size: 22px;
+            margin: 0 0 12px;
+            font-weight: bold;
+        }
+
+        .heading p {
+            margin: 0;
+            font-size: 12px;
+        }
+
+        .login-card {
+            width: 420px;
+            max-width: 100%;
+            padding: 35px 30px 40px;
+
+            border: 1px solid #999999;
+            border-radius: 45px;
+
+            background: #ffffff;
+        }
+
+        .form-group {
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: bold;
+            margin: 0 0 3px 8px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            height: 40px;
+
+            border: 1px solid #888888;
+            border-radius: 0;
+
+            background: #ffffff;
+            padding: 8px 10px;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            height: 34px;
+            margin-top: 8px;
+
+            background: #1d6b5d;
+            border: 1px solid #15584d;
+            border-radius: 5px;
+
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #17594e;
+        }
+
+        .message {
+            min-height: 12px;
+            margin: 26px 8px 0;
+
+            color: #c00000;
+            font-size: 10px;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 8px;
+            }
+
+            .page {
+                padding: 35px 12px;
+            }
+
+            .login-card {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-    <h1>KLINIKA LOG</h1>
-    <p>Student clinic health records</p>
 
-    <p style="color:red;"><?= htmlspecialchars($message) ?></p>
+    <main class="page">
 
-    <form method="POST">
-        <label>Username</label>
-        <input type="text" name="username" required>
-        <br><br>
+        <header class="heading">
+            <h1>KLINIKA LOG</h1>
+            <p>Student clinic health records</p>
+        </header>
 
-        <label>Password</label>
-        <input type="password" name="password" required>
-        <br><br>
+        <section class="login-card">
 
-        <label>Role</label>
-        <select name="role" required>
-            <option value="">-- Select role --</option>
-            <option value="admin">Admin</option>
-            <option value="medical">Nurse / Medical Personnel</option>
-            <option value="non-medical">Non-Medical Personnel</option>
-        </select>
-        <br><br>
+            <form method="POST">
 
-        <button type="submit">Log in</button>
-    </form>
+                <div class="form-group">
+                    <label for="username">Username</label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="role">Role</label>
+
+                    <select id="role" name="role" required>
+                        <option value="">-- Select role --</option>
+
+                        <option value="admin">Admin</option>
+
+                        <option value="medical">
+                            Nurse / Medical Personnel
+                        </option>
+
+                        <option value="non-medical">
+                            Non-Medical Personnel
+                        </option>
+                    </select>
+                </div>
+
+                <button type="submit">Log in</button>
+
+                <p class="message">
+                    <?= htmlspecialchars($message) ?>
+                </p>
+
+            </form>
+
+        </section>
+
+    </main>
+
 </body>
 </html>
+```
