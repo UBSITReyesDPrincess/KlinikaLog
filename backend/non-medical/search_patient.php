@@ -31,20 +31,18 @@ if ($searched) {
 <p class="subtitle">Find a student and check the status of their case.</p>
 
 <div class="card">
-    <form method="get" action="search_patient.php">
-        <label for="q">Name or grade/section</label>
-        <div class="search-row">
+    <form method="get" action="search_patient.php" class="inline-form">
+        <div class="field">
+            <label for="q">Name or grade/section</label>
             <input type="text" name="q" id="q" value="<?= e($term) ?>" maxlength="60" required>
-            <button type="submit">Search</button>
         </div>
+        <button type="submit" class="btn btn-primary">Search</button>
     </form>
 </div>
 
-<?php if ($searched): ?>
-    <?php if (count($rows) === 0): ?>
-        <p class="note">No student found. Check the spelling.</p>
-    <?php else: ?>
-        <table>
+<div class="card">
+    <div class="table-wrap">
+        <table class="data">
             <thead>
                 <tr>
                     <th>Student</th>
@@ -53,6 +51,11 @@ if ($searched) {
                 </tr>
             </thead>
             <tbody>
+                <?php if (!$searched): ?>
+                    <tr><td colspan="3" class="empty">Type a name or grade/section to search.</td></tr>
+                <?php elseif (count($rows) === 0): ?>
+                    <tr><td colspan="3" class="empty">No student found. Check the spelling.</td></tr>
+                <?php endif; ?>
                 <?php foreach ($rows as $r): ?>
                     <tr>
                         <td><?= e($r['last_name'] . ', ' . $r['first_name']) ?></td>
@@ -62,8 +65,7 @@ if ($searched) {
                 <?php endforeach; ?>
             </tbody>
         </table>
-    <?php endif; ?>
-<?php endif; ?>
-
-<p class="note">For privacy, only the case status is shown. The sickness and medicine are not shown to this account.</p>
+    </div>
+    <p class="note">For privacy, only the case status is shown. The sickness and medicine are not shown to this account.</p>
+</div>
 <?php require_once __DIR__ . '/layout_bottom.php'; ?>

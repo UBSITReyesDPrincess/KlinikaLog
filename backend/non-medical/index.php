@@ -18,23 +18,30 @@ unset($_SESSION['flash_message'], $_SESSION['flash_type']);
 
 <div class="card">
     <form method="post" action="add_admission.php">
-        <label for="patient_id">Student</label>
-        <select name="patient_id" id="patient_id" required>
-            <option value="">Select student</option>
-            <?php foreach ($students as $s): ?>
-                <option value="<?= e($s['PatientID']) ?>">
-                    <?= e($s['last_name'] . ', ' . $s['first_name'] . ' (Grade ' . $s['grade_level'] . ' - ' . $s['section'] . ')') ?>
-                </option>
-            <?php endforeach; ?>
-        </select>
-
-        <label for="sickness">What happened</label>
-        <input type="text" name="sickness" id="sickness" maxlength="100" required>
-
-        <label for="notes">Notes (optional)</label>
-        <textarea name="notes" id="notes" maxlength="255"></textarea>
-
-        <button type="submit">Submit report</button>
+        <div class="form-grid">
+            <div class="full">
+                <label for="patient_id">Student</label>
+                <select name="patient_id" id="patient_id" required>
+                    <option value="">Select student</option>
+                    <?php foreach ($students as $s): ?>
+                        <option value="<?= e($s['PatientID']) ?>">
+                            <?= e($s['last_name'] . ', ' . $s['first_name'] . ' (Grade ' . $s['grade_level'] . ' - ' . $s['section'] . ')') ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="full">
+                <label for="sickness">What happened</label>
+                <input type="text" name="sickness" id="sickness" maxlength="100" required>
+            </div>
+            <div class="full">
+                <label for="notes">Notes (optional)</label>
+                <textarea name="notes" id="notes" maxlength="255"></textarea>
+            </div>
+        </div>
+        <div class="form-buttons">
+            <button type="submit" class="btn btn-primary">Submit report</button>
+        </div>
     </form>
 </div>
 <?php require_once __DIR__ . '/layout_bottom.php'; ?>

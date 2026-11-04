@@ -2,11 +2,13 @@
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../config/dbconn.php';
 
-require_role('non-medical');
+require_role(['non-medical']);
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+
+$pdo = (new Database())->connect();
 
 function back($message, $type)
 {

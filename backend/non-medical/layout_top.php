@@ -2,11 +2,13 @@
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../config/dbconn.php';
 
-require_role('non-medical');
+require_role(['non-medical']);
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+
+$pdo = (new Database())->connect();
 
 $employeeId = $_SESSION['EmployeeID'] ?? $_SESSION['employee_id'] ?? $_SESSION['user_id'] ?? null;
 $username = $_SESSION['username'] ?? '';
@@ -47,16 +49,17 @@ $pages = [
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<aside class="sidebar">
-    <div class="brand">KLINIKA LOG</div>
-    <nav>
-        <?php foreach ($pages as $key => $page): ?>
-            <a href="<?= e($page[0]) ?>" class="<?= $key === $active ? 'active' : '' ?>"><?= e($page[1]) ?></a>
-        <?php endforeach; ?>
-    </nav>
-    <div class="user-box">
-        <div><?= e($username) ?> (Non-Medical Personnel)</div>
-        <a href="../logout.php" class="logout">Log out</a>
-    </div>
-</aside>
-<main class="content">
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">KLINIKA LOG</div>
+        <nav class="menu">
+            <?php foreach ($pages as $key => $page): ?>
+                <a href="<?= e($page[0]) ?>" class="<?= $key === $active ? 'active' : '' ?>"><?= e($page[1]) ?></a>
+            <?php endforeach; ?>
+        </nav>
+        <div class="sidebar-footer">
+            <div><?= e($username) ?> (Non-Medical Personnel)</div>
+            <a href="../logout.php">Log out</a>
+        </div>
+    </aside>
+    <main class="content">
