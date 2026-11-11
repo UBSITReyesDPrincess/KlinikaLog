@@ -20,32 +20,37 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $password = $_POST["password"] ?? "";
     $role = $_POST["role"] ?? "";
 
-    if ($username === "" || $password === "" || $role === "") {
+    if ($username === "" || $password === "") {
         $message = "All fields are required.";
-    } elseif (!isset($redirects[$role])) {
-        $message = "Wrong username or password.";
     } else {
         $database = new Database();
         $conn = $database->connect();
 
         $activity = new ActivityLog($conn);
         $loggedIn = false;
+        $loginRole = "";
 
-        if ($role === "admin") {
-            $adminUser = $config["admin_user"] ?? "";
-            $adminHash = $config["admin_hash"] ?? "";
+        // The admin account is hardcoded (config.php), not in the employee table.
+        // It is recognised by its username and password, so it needs no role.
+        $adminUser = $config["admin_user"] ?? "";
+        $adminHash = $config["admin_hash"] ?? "";
 
-            if (
-                $adminHash !== "" &&
-                $username === $adminUser &&
-                password_verify($password, $adminHash)
-            ) {
-                $_SESSION["EMPLOYEE_ID"] = null;
-                $_SESSION["USERNAME"] = $adminUser;
-                $_SESSION["FNAME"] = "Admin";
-                $_SESSION["LNAME"] = "";
-                $loggedIn = true;
-            }
+        if (
+            $adminHash !== "" &&
+            $username === $adminUser &&
+            password_verify($password, $adminHash)
+        ) {
+            $_SESSION["EMPLOYEE_ID"] = null;
+            $_SESSION["USERNAME"] = $adminUser;
+            $_SESSION["FNAME"] = "Admin";
+            $_SESSION["LNAME"] = "";
+            $loginRole = "admin";
+            $loggedIn = true;
+        } elseif ($role === "") {
+            $message = "Please select your role.";
+        } elseif ($role === "admin" || !isset($redirects[$role])) {
+            // "admin" is not a role employees can pick.
+            $message = "Wrong username or password.";
         } else {
             $employee = new Employee($conn);
             $user = $employee->getByUsername($username);
@@ -59,21 +64,24 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $_SESSION["USERNAME"] = $user["username"];
                 $_SESSION["FNAME"] = $user["first_name"];
                 $_SESSION["LNAME"] = $user["last_name"];
+                $loginRole = $role;
                 $loggedIn = true;
             }
         }
 
         if ($loggedIn) {
             session_regenerate_id(true);
-            $_SESSION["ROLE"] = $role;
+            $_SESSION["ROLE"] = $loginRole;
 
             $activity->log($_SESSION["USERNAME"], "Logged in");
 
-            header("Location: " . $redirects[$role]);
+            header("Location: " . $redirects[$loginRole]);
             exit;
         }
 
-        $message = "Wrong username or password.";
+        if ($message === "") {
+            $message = "Wrong username or password.";
+        }
     }
 }
 ?>
@@ -296,10 +304,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 <div class="form-group">
                     <label for="role">Role</label>
 
-                    <select id="role" name="role" required>
+                    <select id="role" name="role">
                         <option value="">-- Select role --</option>
-
-                        <option value="admin">Admin</option>
 
                         <option value="medical">
                             Nurse / Medical Personnel
