@@ -11,7 +11,7 @@ if (session_status() === PHP_SESSION_NONE) {
 $pdo = (new Database())->connect();
 
 $employeeId = $_SESSION['EmployeeID'] ?? $_SESSION['employee_id'] ?? $_SESSION['user_id'] ?? null;
-$username = $_SESSION['username'] ?? '';
+$username = $_SESSION['USERNAME'] ?? '';
 
 function e($value)
 {

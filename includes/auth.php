@@ -3,7 +3,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-function require_role(array $roles, $loginPath = "../../login.php")
+function require_role(array $roles, $loginPath = "../login.php")
 {
     if (
         !isset($_SESSION["ROLE"]) ||

@@ -70,7 +70,7 @@
 			<a href="add_patient.php">Add Patient</a>
 			<a href="search_patient.php">Search Patient</a>
 			<a href="case_list.php">Case List</a>
-			<a href="../admin/logout.php">Logout</a>
+			<a href="../logout.php">Logout</a>
 		</div>
 	</div>
 	<div class="wrap">

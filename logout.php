@@ -1,19 +1,30 @@
 <?php
-require_once "includes/auth.php";
-require_once "config/dbconn.php";
-require_once "classes/ActivityLog.php";
+require_once __DIR__ . "/includes/auth.php";
+require_once __DIR__ . "/config/dbconn.php";
+require_once __DIR__ . "/classes/ActivityLog.php";
 
+// Log the event, but never let a logging problem stop the user from logging out.
 if (isset($_SESSION["USERNAME"])) {
-    $database = new Database();
-    $conn = $database->connect();
+    try {
+        $database = new Database();
+        $conn = $database->connect();
 
-    $activity = new ActivityLog($conn);
-    $activity->log($_SESSION["USERNAME"], "Logged out");
+        $activity = new ActivityLog($conn);
+        $activity->log($_SESSION["USERNAME"], "Logged out");
+    } catch (Throwable $e) {
+        // ignore
+    }
 }
 
-session_unset();
+// Clear session data and the session cookie, then destroy the session.
+$_SESSION = [];
+
+if (ini_get("session.use_cookies")) {
+    $p = session_get_cookie_params();
+    setcookie(session_name(), "", time() - 42000, $p["path"], $p["domain"], $p["secure"], $p["httponly"]);
+}
+
 session_destroy();
 
 header("Location: login.php");
 exit;
-?>

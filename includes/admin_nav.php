@@ -30,7 +30,7 @@
                 <?php echo htmlspecialchars($_SESSION["USERNAME"] ?? "");?>
                 (<?php echo htmlspecialchars(role_label($_SESSION["ROLE"] ?? ""));?>)
             </div>
-            <a href="../../logout.php">Log out</a>
+            <a href="../logout.php">Log out</a>
         </div>
     </aside>
 
