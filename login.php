@@ -30,7 +30,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $loggedIn = false;
         $loginRole = "";
 
-        // The admin account is hardcoded (config.php), not in the employee table.
+        // The admin account is hardcoded, not in the employee table.
         // It is recognised by its username and password, so it needs no role.
         $adminUser = $config["admin_user"] ?? "";
         $adminHash = $config["admin_hash"] ?? "";
@@ -49,7 +49,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         } elseif ($role === "") {
             $message = "Please select your role.";
         } elseif ($role === "admin" || !isset($redirects[$role])) {
-            // "admin" is not a role employees can pick.
+            //admin" is not a role employees can pick.
             $message = "Wrong username or password.";
         } else {
             $employee = new Employee($conn);
