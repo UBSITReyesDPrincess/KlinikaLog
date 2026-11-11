@@ -10,6 +10,7 @@ body{
 
 a{color:#1d6b5c}
 
+/* ---------- layout ---------- */
 .layout{
     display:flex;
     gap:20px;
@@ -23,6 +24,7 @@ a{color:#1d6b5c}
     padding:4px 10px;
 }
 
+/* ---------- sidebar ---------- */
 .sidebar{
     position:sticky;
     top:20px;
@@ -76,6 +78,7 @@ a{color:#1d6b5c}
     text-decoration:none;
 }
 
+/* ---------- headings ---------- */
 h1{
     margin:0 0 8px;
     font-family:"Courier New", monospace;
@@ -96,6 +99,7 @@ h1{
     text-decoration:none;
 }
 
+/* ---------- cards ---------- */
 .card{
     background:#fff;
     border:1px solid #999;
@@ -124,6 +128,7 @@ h1{
     text-decoration:none;
 }
 
+/* dashboard stat cards */
 .stats{
     display:flex;
     gap:20px;
@@ -155,6 +160,7 @@ h1{
     font-size:12px;
 }
 
+/* ---------- tables ---------- */
 .table-wrap{overflow-x:auto}
 
 table.data{
@@ -179,6 +185,7 @@ table.data td.empty{
 .actions{white-space:nowrap}
 .actions form{display:inline}
 
+/* ---------- buttons ---------- */
 .btn{
     display:inline-block;
     padding:7px 12px;
@@ -202,6 +209,7 @@ table.data td.empty{
 .btn-danger-solid{background:#a4262c;border-color:#a4262c;color:#fff}
 .btn-danger-solid:hover{background:#861e23}
 
+/* ---------- forms ---------- */
 .form-grid{
     display:grid;
     grid-template-columns:1fr 1fr;
@@ -209,7 +217,10 @@ table.data td.empty{
     margin-bottom:16px;
 }
 
-.form-grid label{
+.form-grid .full{grid-column:1 / -1}
+
+.form-grid label,
+.inline-form label{
     display:block;
     margin-bottom:6px;
     font-size:13px;
@@ -218,7 +229,9 @@ table.data td.empty{
 
 .form-grid input,
 .form-grid select,
-.form-grid textarea{
+.form-grid textarea,
+.inline-form input,
+.inline-form select{
     width:100%;
     padding:9px 10px;
     border:1px solid #999;
@@ -229,15 +242,19 @@ table.data td.empty{
 
 .form-grid input:focus,
 .form-grid select:focus,
-.form-grid textarea:focus{
+.form-grid textarea:focus,
+.inline-form input:focus,
+.inline-form select:focus{
     outline:2px solid #1d6b5c;
     outline-offset:-1px;
 }
 
 .form-grid textarea{min-height:90px;resize:vertical}
-.form-grid .full{grid-column:1 / -1}
 
 .form-buttons{display:flex;gap:10px;align-items:center}
+
+.inline-form{display:flex;gap:10px;align-items:flex-end}
+.inline-form .field{flex:1}
 
 .message{
     margin:6px 0 16px;
@@ -247,6 +264,21 @@ table.data td.empty{
 
 .message.ok{color:#1d6b5c}
 
+/* ---------- status badges ---------- */
+.badge{
+    display:inline-block;
+    padding:3px 10px;
+    border-radius:12px;
+    font-size:12px;
+    font-weight:bold;
+}
+
+.badge-open{background:#fff1cc;color:#7a5a00}
+.badge-under_review{background:#dbeafe;color:#1e4a8a}
+.badge-referred{background:#f3e1fa;color:#6a2a85}
+.badge-resolved{background:#dcf5e3;color:#1d5c2e}
+
+/* ---------- delete confirmation (modal) ---------- */
 .modal-backdrop{
     position:fixed;
     inset:0;
@@ -276,35 +308,11 @@ table.data td.empty{
     gap:12px;
 }
 
-.badge{
-    display:inline-block;
-    padding:3px 10px;
-    border-radius:12px;
-    font-size:12px;
-    font-weight:bold;
-}
-
-.badge-open{background:#fff1cc;color:#7a5a00}
-.badge-under_review{background:#dbeafe;color:#1e4a8a}
-.badge-referred{background:#f3e1fa;color:#6a2a85}
-.badge-resolved{background:#dcf5e3;color:#1d5c2e}
-
-.inline-form{display:flex;gap:10px;align-items:flex-end}
-.inline-form .field{flex:1}
-.inline-form label{display:block;margin-bottom:6px;font-size:13px;font-weight:bold}
-.inline-form input,
-.inline-form select{
-    width:100%;
-    padding:9px 10px;
-    border:1px solid #999;
-    border-radius:4px;
-    background:#fff;
-    font:14px Arial, Helvetica, sans-serif;
-}
-
+/* ---------- small screens ---------- */
 @media (max-width:760px){
     .layout{flex-direction:column;align-items:stretch}
     .sidebar{position:static;width:100%;min-height:0}
     .stats{flex-direction:column}
     .form-grid{grid-template-columns:1fr}
+    .inline-form{flex-direction:column;align-items:stretch}
 }
