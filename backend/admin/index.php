@@ -1,86 +1,58 @@
 <?php
-    require_once "../includes/auth.php";
-    require_role(["admin"]);
+    require_once __DIR__ . "/../includes/auth.php";
+    require_role(["medical"]);
+    require_once __DIR__ . "/../includes/helpers.php";
+    require_once __DIR__ . "/../config/dbconn.php";
+    require_once __DIR__ . "/../classes/Admission.php";
+    require_once __DIR__ . "/../classes/Medicine.php";
 
-    require_once "../config/dbconn.php";
-    require_once "../classes/Employee.php";
-    require_once "../classes/ActivityLog.php";
+    $pdo = (new Database())->connect();
+    $admission = new Admission($pdo);
 
-    $database = new Database();
-    $pdo = $database->connect();
-
-    $employee = new Employee($pdo);
-    $activity = new ActivityLog($pdo);
-
-    $total_users  = $employee->countStaff();
-    $logins_today = $activity->countLoginsToday();
-    $recent       = $activity->getRecent(4);
+    $counts = $admission->countByStatus();
+    $today  = $admission->countToday();
+    $low    = (new Medicine($pdo))->countLowStock();
+    $cases  = $admission->getByStatus(["open"], 5);
 
     $active_page = "dashboard";
+    $page_title  = "Dashboard";
+    require __DIR__ . "/../includes/medical_header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Klinika Log - Admin Dashboard</title>
-    <link rel="stylesheet" href="admin.css">
-</head>
-<body>
-    <?php require "../includes/admin_nav.php";?>
+        <h1>Welcome, <?php echo h(role_label($_SESSION["ROLE"] ?? ""));?></h1>
+        <p class="sub">This is your home page. Review cases, record a visit, or check the medicine stock.</p>
 
-        <h1>Welcome, Admin</h1>
-        <p class="subtitle">This is your home page. Pick what you want to do, or use the menu on the left.</p>
+        <section class="panel">
+            <h2>Cases to review</h2>
+            <div class="table-wrap">
+            <table>
+                <tr><th>Date &amp; time</th><th>Student</th><th>Sickness</th><th>Days open</th></tr>
+                <?php if(count($cases) === 0){ ?>
+                    <tr><td colspan="4" class="empty">No cases are waiting.</td></tr>
+                <?php } ?>
+                <?php foreach($cases as $c){ ?>
+                    <tr>
+                        <td><?php echo h(fmt_dt($c["admitted_at"]));?></td>
+                        <td><a href="review_case.php?id=<?php echo (int) $c["AdmissionID"];?>"><?php echo h($c["last_name"] . ", " . $c["first_name"]);?></a></td>
+                        <td><?php echo h($c["sickness"]);?></td>
+                        <td><?php echo h(days_label($c["days_open"]));?></td>
+                    </tr>
+                <?php } ?>
+            </table>
+            </div>
+            <p class="more"><a href="review_cases.php">See all cases to review &rarr;</a></p>
+        </section>
 
         <div class="stats">
-            <a class="stat" href="manage_users.php">
-                <div class="num"><?php echo $total_users;?></div>
-                <div class="label">Users. Click to manage.</div>
+            <a class="stat<?php echo $low > 0 ? " warn" : "";?>" href="list_medicine.php">
+                <b><?php echo $low;?></b><span>Medicines low on stock. Click to view.</span>
             </a>
-
-            <a class="stat" href="logins_today.php">
-                <div class="num"><?php echo $logins_today;?></div>
-                <div class="label">Logins today. Click to view.</div>
+            <a class="stat" href="case_status.php?when=today">
+                <b><?php echo $today;?></b><span>Admissions today. Click to view.</span>
+            </a>
+            <a class="stat" href="review_cases.php">
+                <b><?php echo $counts["open"];?></b><span>Open cases. Click to review.</span>
             </a>
         </div>
 
-        <div class="card">
-            <h3>Recent activity</h3>
-
-            <div class="table-wrap">
-                <table class="data">
-                    <tr>
-                        <th>Time</th>
-                        <th>User</th>
-                        <th>Action</th>
-                    </tr>
-                    <?php
-                        if(count($recent) === 0){
-                    ?>
-                        <tr>
-                            <td class="empty" colspan="3">No activity yet.</td>
-                        </tr>
-                    <?php
-                        }
-
-                        foreach($recent as $row){
-                    ?>
-                        <tr>
-                            <td><?php echo htmlspecialchars(date("Y-m-d H:i", strtotime($row["created_at"])));?></td>
-                            <td><?php echo htmlspecialchars($row["username"]);?></td>
-                            <td><?php echo htmlspecialchars($row["action"]);?></td>
-                        </tr>
-                    <?php
-                        }
-                    ?>
-                </table>
-            </div>
-
-            <a class="more" href="activity_logs.php">See all activity &rarr;</a>
-        </div>
-
-    </main>
-    </div>
-</body>
-</html>
+<?php require __DIR__ . "/../includes/medical_footer.php"; ?>
