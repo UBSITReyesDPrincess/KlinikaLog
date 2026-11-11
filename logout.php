@@ -1,7 +1,7 @@
 <?php
-require_once "backend/includes/auth.php";
-require_once "backend/config/dbconn.php";
-require_once "backend/classes/ActivityLog.php";
+require_once "includes/auth.php";
+require_once "config/dbconn.php";
+require_once "classes/ActivityLog.php";
 
 if (isset($_SESSION["USERNAME"])) {
     $database = new Database();
