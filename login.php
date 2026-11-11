@@ -1,18 +1,18 @@
 <?php
-require_once "backend/includes/auth.php";
-require_once "backend/config/dbconn.php";
-require_once "backend/classes/Employee.php";
-require_once "backend/classes/ActivityLog.php";
+require_once "includes/auth.php";
+require_once "config/dbconn.php";
+require_once "classes/Employee.php";
+require_once "classes/ActivityLog.php";
 
-$config = require "backend/config/config.php";
+$config = require "config/config.php";
 
 $message = "";
 $success = isset($_GET["registered"]) ? "Account created. You can log in now." : "";
 
 $redirects = [
-    "admin" => "backend/admin/index.php",
-    "medical" => "backend/medical/index.php",
-    "non-medical" => "backend/non-medical/index.php"
+    "admin" => "admin/index.php",
+    "medical" => "medical/index.php",
+    "non-medical" => "non-medical/index.php"
 ];
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {

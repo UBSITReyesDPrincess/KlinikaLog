@@ -1,7 +1,6 @@
-```php
 <?php
-require_once "backend/config/dbconn.php";
-require_once "backend/classes/Employee.php";
+require_once "config/dbconn.php";
+require_once "classes/Employee.php";
 
 $message = "";
 $messageType = "";
