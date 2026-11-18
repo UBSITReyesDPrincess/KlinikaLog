@@ -17,6 +17,27 @@ class Patient
         return (int) $st->fetchColumn() > 0;
     }
 
+    public function nameExists(string $last, string $first): bool
+    {
+        $st = $this->pdo->prepare("SELECT COUNT(*) FROM patient WHERE last_name = :l AND first_name = :f");
+        $st->execute([":l" => $last, ":f" => $first]);
+        return (int) $st->fetchColumn() > 0;
+    }
+
+    public function create(string $last, string $first, string $grade, string $section, string $contact): int
+    {
+        $st = $this->pdo->prepare("INSERT INTO patient (last_name, first_name, grade_level, section, parent_contact)
+                                   VALUES (:l, :f, :g, :s, :c)");
+        $st->execute([
+            ":l" => $last,
+            ":f" => $first,
+            ":g" => $grade,
+            ":s" => $section,
+            ":c" => $contact
+        ]);
+        return (int) $this->pdo->lastInsertId();
+    }
+
     public function findByLastName(string $q): array
     {
         $st = $this->pdo->prepare("SELECT PatientID FROM patient WHERE last_name LIKE :q");

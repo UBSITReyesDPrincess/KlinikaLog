@@ -73,12 +73,12 @@ class Admission
         return $st->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function create(int $patientId, int $employeeId, string $sickness, ?float $temp, ?float $weight, ?float $height): int
+    public function create(int $patientId, int $employeeId, string $sickness, ?float $temp, ?float $weight, ?float $height, string $notes = ""): int
     {
         $st = $this->pdo->prepare("INSERT INTO admission
                 (PatientID, EmployeeID, admitted_at, sickness, notes, temperature, weight, height, status)
-                VALUES (:p, :e, NOW(), :s, '', :t, :w, :h, 'open')");
-        $st->execute([":p" => $patientId, ":e" => $employeeId, ":s" => $sickness,
+                VALUES (:p, :e, NOW(), :s, :n, :t, :w, :h, 'open')");
+        $st->execute([":p" => $patientId, ":e" => $employeeId, ":s" => $sickness, ":n" => $notes,
                       ":t" => $temp, ":w" => $weight, ":h" => $height]);
         return (int) $this->pdo->lastInsertId();
     }

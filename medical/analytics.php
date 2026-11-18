@@ -91,14 +91,13 @@
             <h2>Medicines: how long will the stock last?</h2>
             <div class="table-wrap">
             <table>
-                <tr><th>Medicine</th><th>Stock left</th><th>Used per day (AVG)</th><th>Days left</th><th>Status</th></tr>
-                <?php if(count($runway) === 0){ ?><tr><td colspan="5" class="empty">No medicine yet.</td></tr><?php } ?>
+                <tr><th>Medicine</th><th>Stock left</th><th>Used per day (AVG)</th><th>Status</th></tr>
+                <?php if(count($runway) === 0){ ?><tr><td colspan="4" class="empty">No medicine yet.</td></tr><?php } ?>
                 <?php foreach($runway as $r){ ?>
                     <tr>
                         <td><?php echo h($r["medicine_name"]);?></td>
                         <td><?php echo (int) $r["stock_quantity"];?></td>
                         <td><?php echo number_format((float) $r["per_day"], 1);?></td>
-                        <td><?php echo $r["days_left"] === null ? "-" : $r["days_left"] . " days";?></td>
                         <td><?php echo $r["low"] ? '<span class="badge b-low">Low</span>' : '<span class="badge b-ok">OK</span>';?></td>
                     </tr>
                 <?php } ?>

@@ -10,7 +10,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 $pdo = (new Database())->connect();
 
-$employeeId = $_SESSION['EmployeeID'] ?? $_SESSION['employee_id'] ?? $_SESSION['user_id'] ?? null;
+$employeeId = $_SESSION['EMPLOYEE_ID'] ?? null;
 $username = $_SESSION['USERNAME'] ?? '';
 
 function e($value)
@@ -36,6 +36,7 @@ function statusBadge($status)
 
 $pages = [
     'report' => ['index.php', 'Submit health report'],
+    'add' => ['add_patient.php', 'Add student'],
     'search' => ['search_patient.php', 'Search student'],
     'cases' => ['case_list.php', 'Case status'],
 ];
