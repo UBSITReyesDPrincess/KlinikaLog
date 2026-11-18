@@ -18,7 +18,6 @@ $redirects = [
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $username = trim($_POST["username"] ?? "");
     $password = $_POST["password"] ?? "";
-    $role = $_POST["role"] ?? "";
 
     if ($username === "" || $password === "") {
         $message = "All fields are required.";
@@ -31,7 +30,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $loginRole = "";
 
         // The admin account is hardcoded, not in the employee table.
-        // It is recognised by its username and password, so it needs no role.
+        // It is recognised by its username and password.
         $adminUser = $config["admin_user"] ?? "";
         $adminHash = $config["admin_hash"] ?? "";
 
@@ -46,25 +45,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $_SESSION["LNAME"] = "";
             $loginRole = "admin";
             $loggedIn = true;
-        } elseif ($role === "") {
-            $message = "Please select your role.";
-        } elseif ($role === "admin" || !isset($redirects[$role])) {
-            //admin" is not a role employees can pick.
-            $message = "Wrong username or password.";
         } else {
             $employee = new Employee($conn);
             $user = $employee->getByUsername($username);
 
+            // The role now comes from the database, not from the form.
+            // "admin" is never a role an employee row may log in with.
             if (
                 $user &&
-                $user["role"] === $role &&
+                $user["role"] !== "admin" &&
+                isset($redirects[$user["role"]]) &&
                 password_verify($password, $user["password"])
             ) {
                 $_SESSION["EMPLOYEE_ID"] = $user["EmployeeID"];
                 $_SESSION["USERNAME"] = $user["username"];
                 $_SESSION["FNAME"] = $user["first_name"];
                 $_SESSION["LNAME"] = $user["last_name"];
-                $loginRole = $role;
+                $loginRole = $user["role"];
                 $loggedIn = true;
             }
         }
@@ -299,22 +296,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         autocomplete="current-password"
                         required
                     >
-                </div>
-
-                <div class="form-group">
-                    <label for="role">Role</label>
-
-                    <select id="role" name="role">
-                        <option value="">-- Select role --</option>
-
-                        <option value="medical">
-                            Nurse / Medical Personnel
-                        </option>
-
-                        <option value="non-medical">
-                            Non-Medical Personnel
-                        </option>
-                    </select>
                 </div>
 
                 <button type="submit">Log in</button>
