@@ -92,6 +92,13 @@ h1{
     font-size:13px;
 }
 
+.sub a{
+    font-weight:bold;
+    text-decoration:none;
+}
+
+.sub a:hover{text-decoration:underline}
+
 h3{
     margin:18px 0 4px;
     font-size:16px;
@@ -243,6 +250,23 @@ button:hover,
     gap:10px;
     align-items:center;
     margin-top:14px;
+}
+
+.push-right{margin-left:auto}
+
+.warn-text{
+    color:#a4262c;
+    font-size:13px;
+    font-weight:bold;
+}
+
+/* row above the medicines table: status on the left, button on the right */
+.med-bar{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    flex-wrap:wrap;
+    margin:22px 0 18px;
 }
 
 /* ---------- forms ---------- */
@@ -423,6 +447,63 @@ textarea{min-height:90px;resize:vertical}
 
 .report table{margin-bottom:8px}
 
+/* ---------- modal ---------- */
+.modal-backdrop{
+    position:fixed;
+    inset:0;
+    z-index:10;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(40,60,90,.45);
+    padding:20px;
+}
+
+.modal{
+    width:100%;
+    max-width:380px;
+    background:#fff;
+    border:1px solid #333;
+    border-radius:16px;
+    padding:26px 28px;
+}
+
+.modal h3{margin:0 0 14px;font-size:17px}
+
+.modal-name{
+    margin:0 0 4px;
+    font-size:14px;
+    font-weight:bold;
+}
+
+.qty-row{
+    display:flex;
+    align-items:center;
+    gap:14px;
+}
+
+.qty-row input{width:150px}
+
+.qty-preview{
+    color:#1d6b5c;
+    font-size:13px;
+    font-weight:bold;
+}
+
+.modal-msg{
+    min-height:18px;
+    margin:14px 0 20px;
+    color:#a4262c;
+    font-size:12px;
+    line-height:1.5;
+}
+
+.modal-buttons{
+    display:flex;
+    justify-content:flex-end;
+    gap:12px;
+}
+
 /* ---------- small screens ---------- */
 @media (max-width:760px){
     .layout{flex-direction:column;align-items:stretch}
@@ -432,6 +513,8 @@ textarea{min-height:90px;resize:vertical}
     .three,
     .two{grid-template-columns:1fr}
     .facts{grid-template-columns:1fr}
+    .qty-row{flex-direction:column;align-items:flex-start;gap:8px}
+    .qty-row input{width:100%}
 }
 
 /* ---------- print ---------- */
