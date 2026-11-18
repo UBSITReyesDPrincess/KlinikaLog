@@ -30,7 +30,7 @@
         </nav>
         <div class="user">
             <?php echo h($_SESSION["USERNAME"] ?? "");?> (<?php echo h(role_label($_SESSION["ROLE"] ?? ""));?>)<br>
-            <a href="../../logout.php">Log out</a>
+            <a href="../logout.php">Log out</a>
         </div>
     </aside>
     <main class="content">
