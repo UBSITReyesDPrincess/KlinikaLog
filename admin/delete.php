@@ -23,9 +23,11 @@
             if(!$target){
                 $_SESSION["MESSAGE"] = "Employee not found.";
             }elseif($target["role"] === "admin"){
+                $activity->log($_SESSION["USERNAME"], "Refused delete of admin account " . $target["username"]);
                 $_SESSION["MESSAGE"] = "Admin accounts cannot be deleted.";
             }elseif($employee->hasAdmissions($id)){
                 // admission.EmployeeID and admission.reviewed_by both point to employee
+                $activity->log($_SESSION["USERNAME"], "Refused delete of " . $target["username"] . " (has admissions)");
                 $_SESSION["MESSAGE"] = "Cannot delete: this employee has recorded or reviewed admissions.";
             }else{
                 try{

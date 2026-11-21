@@ -5,7 +5,7 @@
 //   php -r "echo password_hash('your-admin-password', PASSWORD_DEFAULT);"
 return [
     'host'   => 'localhost',
-    'port'   => 3307,
+    'port'   => 3306,
     'dbname' => 'klinikadb',
     'user'   => 'root',
     'pass'   => '',
